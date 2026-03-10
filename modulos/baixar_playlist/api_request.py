@@ -8,7 +8,7 @@ def add_dados():
     playlistId = input("cole a ID da playlist:")
     return api_key, playlistId
 
-def fazer_requisicao(api_key=api_key, playlistId=playlistId):
+def fazer_requisicao(api_key, playlistId):
 
     endpoin = "https://www.googleapis.com/youtube/v3/playlistItems"
     pagetoken = None
@@ -41,27 +41,41 @@ def fazer_requisicao(api_key=api_key, playlistId=playlistId):
         except requests.exceptions.RequestException as erro:
             print("Erro:", erro)
 
-def salvar_json(dados=dados, pasta="dados", nome="playlist.json"):
-    os.makedirs(pasta, exist_ok=True)
-    caminho = os.path.join(pasta, nome)
+def salvar_json(dados):
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    caminho = os.path.join(base_dir, "data", "playlist.json")
 
     with open(caminho, "w", encoding="utf-8") as arquivo:
         json.dump(dados, arquivo, indent=4, ensure_ascii=False)
 
     return caminho
 
-def baixar(arquivo_json=caminho):
+def filtrar_json(arquivo_json, titulo_Id=[], add_titulo_Id={}):
     with open(arquivo_json, "r", encoding="utf-8") as arquivo:
         dados = json.load(arquivo)
-        
+                
+        for dado in dados["items"]:
+           titulo = dado["snippet"]["title"]
+           Id_video = dado["snippet"]["videoId"]
 
+           add_titulo_Id["titulo"] = titulo
+           add_titulo_Id["id_video"] = Id_video
+           titulo_Id.append(add_titulo_Id)
+           add_titulo_Id = {}
 
-def baixar_playlist():
+    return titulo_Id
+
+def baixar_playlist(ydl_opts):
     api_key, playlistId = add_dados()
     dados = fazer_requisicao(api_key, playlistId)
     caminho = salvar_json(dados)
-    baixar(caminho)
-
+    titulos_id = filtrar_json(caminho)
+    
+    for video in titulos_id:
+        print(f"baixando {video["titulo"]}")
+        
+        with YoutubeDL(ydl_opts) as ydl:
+            ydl.download([f"https://www.youtube.com/watch?v={video["id"]}"])
 
 
 
