@@ -1,4 +1,4 @@
-from yt_dlp import YoutubeDL 
+from yt_dlp import YoutubeDL
 import requests
 import json
 import os

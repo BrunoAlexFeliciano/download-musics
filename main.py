@@ -1,20 +1,37 @@
+import sys
 import questionary
 from modulos.baixar_playlist import api_request
+from modulos.baixar_musica import baixar_musica
 
 funcoes = {
-        "baxar musica": ,
+        "baixar musica": baixar_musica.baixar_musica,
         "baixar playlist": api_request.baixar_playlist,
-        "sair":
+        "sair":sys.exit
         }
 
-opcao = questionary.select(
-	'music player',
-	choices=[
-		'baixar musica',
-		'baixar_playlist',
-		'sair'
-		]
-).ask()
+ydl_opts = {
+    'format': 'bestaudio/best',
+    'outtmpl': 'data/musicas/%(title)s.%(ext)s',
+    'postprocessors': [{
+        'key': 'FFmpegExtractAudio',
+        'preferredcodec': 'mp3',
+        'preferredquality': '192',
+    }],
+}
 
-print('voce escolheu', opcao)
+def executar(opcao):
+    funcao = funcoes.get(opcao)
+    if funcao:
+     funcao(ydl_opts) if opcao != "sair" else funcao()
 
+while True:
+    opcao = questionary.select(
+	    'music player',
+	    choices=[
+		    'baixar musica',
+		    'baixar playlist',
+		    'sair'
+		    ]
+    ).ask()
+
+    executar(opcao)
