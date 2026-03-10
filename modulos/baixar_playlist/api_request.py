@@ -43,7 +43,7 @@ def fazer_requisicao(api_key, playlistId):
 
 def salvar_json(dados):
     base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    caminho = os.path.join(base_dir, "data", "playlist.json")
+    caminho = os.path.join(base_dir, "data/json", "playlist.json")
 
     with open(caminho, "w", encoding="utf-8") as arquivo:
         json.dump(dados, arquivo, indent=4, ensure_ascii=False)
