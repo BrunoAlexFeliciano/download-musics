@@ -1,8 +1,8 @@
+from pathlib import Path
 from yt_dlp import YoutubeDL
 import requests
 import json
-import os
-import sys
+#import sys
 
 def add_dados():
     api_key = input("cole sua api key:")
@@ -15,14 +15,15 @@ def fazer_requisicao(api_key, playlistId):
     pagetoken = None
     all_dados = []
 
-    while True:
+    try:
         params = {
                 "part": "snippet",
                 "playlistId": playlistId,
                 "maxResults": 50,
                 "key": api_key
                 }
-        try:
+
+        while True:
             if pagetoken:
                 params["pageToken"] = pagetoken
 
@@ -37,31 +38,32 @@ def fazer_requisicao(api_key, playlistId):
             if not pagetoken:
                 print("nao ha mais videos a serem requisitados, add videos a playlist e tente novamete")
                 break
-            return all_dados
+
+        return all_dados
         
-        except requests.exceptions.RequestException as erro:
-            print("Erro:", erro)
+    except requests.exceptions.RequestException as erro:
+        print("Erro:", erro)
+        return[]
 
 def salvar_json(dados):
-    if getattr(sys, "frozen", False):
-        base_dir = os.path.dirname(os.path.dirname(sys.executable))
-    else:
-        base_dir = os.path.dirname(os.path.dirname(__file__))
+    
+    root = Path(__file__).resolve().parents[2]
+    json_path = root / "data" / "json" / "playlist.json"
 
-    caminho = os.path.join(base_dir, "data/json", "playlist.json")
+    json_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(caminho, "w", encoding="utf-8") as arquivo:
+    with open(json_path, "w", encoding="utf-8") as arquivo:
         json.dump(dados, arquivo, indent=4, ensure_ascii=False)
 
-    return caminho
+    return json_path
 
 def filtrar_json(arquivo_json, titulo_Id=[], add_titulo_Id={}):
     with open(arquivo_json, "r", encoding="utf-8") as arquivo:
         dados = json.load(arquivo)
                 
-        for dado in dados["items"]:
+        for dado in dados:
            titulo = dado["snippet"]["title"]
-           Id_video = dado["snippet"]["videoId"]
+           Id_video = dado["snippet"]["resourceId"]["videoId"]
 
            add_titulo_Id["titulo"] = titulo
            add_titulo_Id["id_video"] = Id_video
@@ -80,7 +82,10 @@ def baixar_playlist(ydl_opts):
         print(f"baixando {video["titulo"]}")
         
         with YoutubeDL(ydl_opts) as ydl:
-            ydl.download([f"https://www.youtube.com/playlist?list={video["id"]}"])
+            info = ydl.extract_info(f"https://www.youtube.com/watch?v={video["id_video"]}", download=False)
+            titulo = info.get("title")
+            print(f"baixando {titulo}")
+            ydl.download([f"https://www.youtube.com/watch?v={video["id_video"]}"])
 
 
 
