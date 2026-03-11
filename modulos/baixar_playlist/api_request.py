@@ -2,6 +2,7 @@ from yt_dlp import YoutubeDL
 import requests
 import json
 import os
+import sys
 
 def add_dados():
     api_key = input("cole sua api key:")
@@ -42,7 +43,11 @@ def fazer_requisicao(api_key, playlistId):
             print("Erro:", erro)
 
 def salvar_json(dados):
-    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    if getattr(sys, "frozen", False):
+        base_dir = os.path.dirname(os.path.dirname(sys.executable))
+    else:
+        base_dir = os.path.dirname(os.path.dirname(__file__))
+
     caminho = os.path.join(base_dir, "data/json", "playlist.json")
 
     with open(caminho, "w", encoding="utf-8") as arquivo:
@@ -75,7 +80,7 @@ def baixar_playlist(ydl_opts):
         print(f"baixando {video["titulo"]}")
         
         with YoutubeDL(ydl_opts) as ydl:
-            ydl.download([f"https://www.youtube.com/watch?v={video["id"]}"])
+            ydl.download([f"https://www.youtube.com/playlist?list={video["id"]}"])
 
 
 
