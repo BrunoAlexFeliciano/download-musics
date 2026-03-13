@@ -12,7 +12,7 @@ def add_dados():
 def fazer_requisicao(api_key, playlistId):
 
     endpoin = "https://www.googleapis.com/youtube/v3/playlistItems"
-    pagetoken = None
+    pagetoken = None 
     all_dados = []
 
     try:
@@ -47,12 +47,12 @@ def fazer_requisicao(api_key, playlistId):
 
 def salvar_json(dados):
     
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[2] #como esta sendo usado o pathlib
     json_path = root / "data" / "json" / "playlist.json"
 
     json_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(json_path, "w", encoding="utf-8") as arquivo:
+    with open(json_path, "w", encoding="utf-8") as arquivo: #revisar with
         json.dump(dados, arquivo, indent=4, ensure_ascii=False)
 
     return json_path
